@@ -394,7 +394,7 @@ export async function POST(
           examName: round.name || round.examType,
           governorate: first.governorate,
           center: first.center,
-          building: !isSchool && first.building ? first.building : undefined,
+          building: first.building && !isSameOrRedundantBuilding(first.center, first.building) ? first.building : undefined,
           date: [roundDayStr, roundDateStr].filter(Boolean).join(", "),
           subjects: floorSubjectsList,
         });
