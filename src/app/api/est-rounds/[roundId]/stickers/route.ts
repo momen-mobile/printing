@@ -395,7 +395,6 @@ export async function POST(
           governorate: first.governorate,
           center: first.center,
           building: !isSchool && first.building ? first.building : undefined,
-          building: "",
           date: [roundDayStr, roundDateStr].filter(Boolean).join(", "),
           subjects: floorSubjectsList,
         });
