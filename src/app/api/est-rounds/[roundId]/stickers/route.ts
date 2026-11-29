@@ -332,7 +332,8 @@ export async function POST(
     if (type === "floor_subject_bags") {
       const floorGroups = new Map<string, EstRoundRow[]>();
       for (const r of targetRows) {
-        const key = `${r.governorate}::${r.center}::${r.floor}`;
+        const bldKey = r.building || "";
+        const key = `${r.governorate}::${r.center}::${bldKey}::${r.floor}`;
         const existing = floorGroups.get(key) || [];
         existing.push(r);
         floorGroups.set(key, existing);
@@ -393,6 +394,7 @@ export async function POST(
           examName: round.name || round.examType,
           governorate: first.governorate,
           center: first.center,
+          building: !isSchool && first.building ? first.building : undefined,
           building: "",
           date: [roundDayStr, roundDateStr].filter(Boolean).join(", "),
           subjects: floorSubjectsList,
