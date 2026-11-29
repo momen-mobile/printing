@@ -657,11 +657,11 @@ export async function renderBuildingCartonPage(
     });
     drawFittedTextInBox(page, cleanBuilding, font, COLOR_CHARCOAL, {
       x: c3X + 12,
-      y: locRibbonY + 4,
+      y: locRibbonY + 6,
       width: col3W - 24,
-      height: locRibbonH - 18,
-      baseSize: 16.5,
-      minSize: 11,
+      height: locRibbonH - 22,
+      baseSize: 13.5,
+      minSize: 9.5,
       maxLines: 2,
     });
 
@@ -713,11 +713,11 @@ export async function renderBuildingCartonPage(
     });
     drawFittedTextInBox(page, cleanCenter, font, COLOR_CHARCOAL, {
       x: c2X + 14,
-      y: locRibbonY + 4,
+      y: locRibbonY + 6,
       width: col2W - 28,
-      height: locRibbonH - 18,
-      baseSize: 17.5,
-      minSize: 12,
+      height: locRibbonH - 22,
+      baseSize: 14.5,
+      minSize: 10,
       maxLines: 2,
     });
 
@@ -797,7 +797,7 @@ export async function renderBuildingCartonPage(
       font,
       color: COLOR_MUTED,
     });
-    page.drawText(`${totalFloorsCount} FLOORS`, {
+    page.drawText(`${totalFloorsCount} ${totalFloorsCount === 1 ? "FLOOR" : "FLOORS"}`, {
       x: leftX + 14,
       y: stat1Y + 10,
       size: 18,
@@ -881,7 +881,7 @@ export async function renderBuildingCartonPage(
       font,
       color: COLOR_MUTED,
     });
-    page.drawText(`${totalFloorsCount} FLOORS`, {
+    page.drawText(`${totalFloorsCount} ${totalFloorsCount === 1 ? "FLOOR" : "FLOORS"}`, {
       x: leftX + 16,
       y: stat1Y + (statBoxH - 36) / 2 + 2,
       size: 24,
