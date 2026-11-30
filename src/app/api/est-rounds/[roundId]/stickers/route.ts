@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+﻿import { NextResponse } from "next/server";
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 import { requireSession, enforceRateLimit, jsonError } from "@/lib/api-utils";
 import { prisma } from "@/lib/prisma";
@@ -266,7 +266,6 @@ export async function POST(
         headers: {
           "Content-Type": "application/pdf",
           "Content-Disposition": `inline; filename="${safeFilename}"`,
-          "Content-Length": String(pdfBytes.length),
           "Cache-Control": "private, no-cache, no-store, must-revalidate",
         },
       });
@@ -341,7 +340,6 @@ export async function POST(
         headers: {
           "Content-Type": "application/pdf",
           "Content-Disposition": `inline; filename="${safeFilename}"`,
-          "Content-Length": String(pdfBytes.length),
           "Cache-Control": "private, no-cache, no-store, must-revalidate",
         },
       });
@@ -391,7 +389,6 @@ export async function POST(
         headers: {
           "Content-Type": "application/pdf",
           "Content-Disposition": `inline; filename="${safeFilename}"`,
-          "Content-Length": String(pdfBytes.length),
           "Cache-Control": "private, no-cache, no-store, must-revalidate",
         },
       });
@@ -478,7 +475,6 @@ export async function POST(
         headers: {
           "Content-Type": "application/pdf",
           "Content-Disposition": `inline; filename="${safeFilename}"`,
-          "Content-Length": String(pdfBytes.length),
           "Cache-Control": "private, no-cache, no-store, must-revalidate",
         },
       });
@@ -554,7 +550,6 @@ export async function POST(
         headers: {
           "Content-Type": "application/pdf",
           "Content-Disposition": `inline; filename="${safeFilename}"`,
-          "Content-Length": String(pdfBytes.length),
           "Cache-Control": "private, no-cache, no-store, must-revalidate",
         },
       });
@@ -653,7 +648,6 @@ export async function POST(
         headers: {
           "Content-Type": "application/pdf",
           "Content-Disposition": `inline; filename="${safeFilename}"`,
-          "Content-Length": String(pdfBytes.length),
           "Cache-Control": "private, no-cache, no-store, must-revalidate",
         },
       });
@@ -725,7 +719,6 @@ export async function POST(
         headers: {
           "Content-Type": "application/pdf",
           "Content-Disposition": `inline; filename="${safeFilename}"`,
-          "Content-Length": String(pdfBytes.length),
           "Cache-Control": "private, no-cache, no-store, must-revalidate",
         },
       });
@@ -774,7 +767,6 @@ export async function POST(
         headers: {
           "Content-Type": "application/pdf",
           "Content-Disposition": `inline; filename="${safeFilename}"`,
-          "Content-Length": String(pdfBytes.length),
           "Cache-Control": "private, no-cache, no-store, must-revalidate",
         },
       });
@@ -1041,7 +1033,6 @@ export async function POST(
         headers: {
           "Content-Type": "application/pdf",
           "Content-Disposition": `inline; filename="${safeFilename}"`,
-          "Content-Length": String(pdfBytes.length),
           "Cache-Control": "private, no-cache, no-store, must-revalidate",
         },
       });
@@ -1063,7 +1054,6 @@ export async function POST(
         headers: {
           "Content-Type": "application/pdf",
           "Content-Disposition": `inline; filename="${safeFilename}"`,
-          "Content-Length": String(pdfBytes.length),
           "Cache-Control": "private, no-cache, no-store, must-revalidate",
         },
       });
@@ -1084,7 +1074,6 @@ export async function POST(
         headers: {
           "Content-Type": "application/pdf",
           "Content-Disposition": `inline; filename="${safeFilename}"`,
-          "Content-Length": String(pdfBytes.length),
           "Cache-Control": "private, no-cache, no-store, must-revalidate",
         },
       });
@@ -1106,7 +1095,6 @@ export async function POST(
         headers: {
           "Content-Type": "application/pdf",
           "Content-Disposition": `inline; filename="${safeFilename}"`,
-          "Content-Length": String(pdfBytes.length),
           "Cache-Control": "private, no-cache, no-store, must-revalidate",
         },
       });
@@ -1346,7 +1334,6 @@ export async function POST(
         headers: {
           "Content-Type": "application/pdf",
           "Content-Disposition": `inline; filename="${safeFilename}"`,
-          "Content-Length": String(pdfBytes.length),
           "Cache-Control": "private, no-cache, no-store, must-revalidate",
         },
       });
@@ -1372,7 +1359,6 @@ export async function POST(
         headers: {
           "Content-Type": "application/pdf",
           "Content-Disposition": `inline; filename="${safeFilename}"`,
-          "Content-Length": String(pdfBytes.length),
           "Cache-Control": "private, no-cache, no-store, must-revalidate",
         },
       });
@@ -1398,7 +1384,6 @@ export async function POST(
         headers: {
           "Content-Type": "application/pdf",
           "Content-Disposition": `inline; filename="${safeFilename}"`,
-          "Content-Length": String(pdfBytes.length),
           "Cache-Control": "private, no-cache, no-store, must-revalidate",
         },
       });
@@ -1424,7 +1409,6 @@ export async function POST(
         headers: {
           "Content-Type": "application/pdf",
           "Content-Disposition": `inline; filename="${safeFilename}"`,
-          "Content-Length": String(pdfBytes.length),
           "Cache-Control": "private, no-cache, no-store, must-revalidate",
         },
       });
@@ -1450,7 +1434,6 @@ export async function POST(
         headers: {
           "Content-Type": "application/pdf",
           "Content-Disposition": `inline; filename="${safeFilename}"`,
-          "Content-Length": String(pdfBytes.length),
           "Cache-Control": "private, no-cache, no-store, must-revalidate",
         },
       });
@@ -1476,7 +1459,6 @@ export async function POST(
         headers: {
           "Content-Type": "application/pdf",
           "Content-Disposition": `inline; filename="${safeFilename}"`,
-          "Content-Length": String(pdfBytes.length),
           "Cache-Control": "private, no-cache, no-store, must-revalidate",
         },
       });
@@ -1499,7 +1481,6 @@ export async function POST(
       headers: {
         "Content-Type": "application/pdf",
         "Content-Disposition": `inline; filename="${safeFilename}"`,
-        "Content-Length": String(pdfBytes.length),
         "Cache-Control": "private, no-cache, no-store, must-revalidate",
         "X-Rooms-Count": String(targetRows.length),
       },
