@@ -61,17 +61,25 @@ function formatEnglishDate(date: Date | null): string {
   }
 }
 
-async function stampAssnBadgeOnPdf(pdfBytes: Uint8Array): Promise<Uint8Array> {
+const QUARTER_A4_TYPES = new Set([
+  "head_placards",
+  "floor_placards",
+  "room_placards",
+  "exam_stickers",
+  "clean_skin_subjects",
+  "center_dossier",
+  "center_dossier_est1",
+  "center_dossier_est2",
+]);
+
+async function stampAssnBadgeOnPdf(pdfBytes: Uint8Array, stickerType?: string): Promise<Uint8Array> {
   const { StandardFonts, rgb } = await import("pdf-lib");
   const doc = await PDFDocument.load(pdfBytes);
   const font = await doc.embedFont(StandardFonts.HelveticaBold);
+  const isQuarter = Boolean(stickerType && QUARTER_A4_TYPES.has(stickerType));
   const pages = doc.getPages();
-  for (const page of pages) {
-    const { width, height } = page.getSize();
-    const boxW = 58;
-    const boxH = 20;
-    const boxX = width - boxW - 18;
-    const boxY = height - boxH - 14;
+
+  const drawBadge = (page: any, boxX: number, boxY: number, boxW: number, boxH: number, fontSize: number) => {
     page.drawRectangle({
       x: boxX,
       y: boxY,
@@ -79,10 +87,9 @@ async function stampAssnBadgeOnPdf(pdfBytes: Uint8Array): Promise<Uint8Array> {
       height: boxH,
       color: rgb(1, 1, 1),
       borderColor: rgb(0.1, 0.1, 0.1),
-      borderWidth: 1.6,
+      borderWidth: 1.5,
     });
     const text = "ASSN";
-    const fontSize = 11;
     const textW = font.widthOfTextAtSize(text, fontSize);
     page.drawText(text, {
       x: boxX + (boxW - textW) / 2,
@@ -91,6 +98,29 @@ async function stampAssnBadgeOnPdf(pdfBytes: Uint8Array): Promise<Uint8Array> {
       font,
       color: rgb(0.1, 0.1, 0.1),
     });
+  };
+
+  for (const page of pages) {
+    const { width, height } = page.getSize();
+    if (isQuarter) {
+      const midX = width / 2;
+      const midY = height / 2;
+      const boxW = 46;
+      const boxH = 16;
+      const slots = [
+        { x: midX - boxW - 14, y: height - boxH - 12 },
+        { x: width - boxW - 14, y: height - boxH - 12 },
+        { x: midX - boxW - 14, y: midY - boxH - 12 },
+        { x: width - boxW - 14, y: midY - boxH - 12 },
+      ];
+      for (const s of slots) {
+        drawBadge(page, s.x, s.y, boxW, boxH, 9.5);
+      }
+    } else {
+      const boxW = 58;
+      const boxH = 20;
+      drawBadge(page, width - boxW - 18, height - boxH - 14, boxW, boxH, 11);
+    }
   }
   return await doc.save();
 }
@@ -232,7 +262,7 @@ export async function POST(
 
       const safeFilename = `${round.name.replace(/[^a-zA-Z0-9_-]/g, "_")}_Exam_Stickers_${targetRows.length}_Rooms.pdf`;
 
-      return new NextResponse(Buffer.from(isAssnRound ? await stampAssnBadgeOnPdf(pdfBytes) : pdfBytes), {
+      return new NextResponse(Buffer.from(isAssnRound ? await stampAssnBadgeOnPdf(pdfBytes, type) : pdfBytes), {
         status: 200,
         headers: {
           "Content-Type": "application/pdf",
@@ -307,7 +337,7 @@ export async function POST(
 
       const safeFilename = `${round.name.replace(/[^a-zA-Z0-9_-]/g, "_")}_Floor_Dossiers.pdf`;
 
-      return new NextResponse(Buffer.from(isAssnRound ? await stampAssnBadgeOnPdf(pdfBytes) : pdfBytes), {
+      return new NextResponse(Buffer.from(isAssnRound ? await stampAssnBadgeOnPdf(pdfBytes, type) : pdfBytes), {
         status: 200,
         headers: {
           "Content-Type": "application/pdf",
@@ -357,7 +387,7 @@ export async function POST(
       const pdfBytes = await generateFloorSeniorBagPlacardsPdf(batches);
       const safeFilename = `${round.name.replace(/[^a-zA-Z0-9_-]/g, "_")}_Floor_Senior_Bag_Placards.pdf`;
 
-      return new NextResponse(Buffer.from(isAssnRound ? await stampAssnBadgeOnPdf(pdfBytes) : pdfBytes), {
+      return new NextResponse(Buffer.from(isAssnRound ? await stampAssnBadgeOnPdf(pdfBytes, type) : pdfBytes), {
         status: 200,
         headers: {
           "Content-Type": "application/pdf",
@@ -444,7 +474,7 @@ export async function POST(
 
       const safeFilename = `${round.name.replace(/[^a-zA-Z0-9_-]/g, "_")}_Floor_Subject_Bags.pdf`;
 
-      return new NextResponse(Buffer.from(isAssnRound ? await stampAssnBadgeOnPdf(pdfBytes) : pdfBytes), {
+      return new NextResponse(Buffer.from(isAssnRound ? await stampAssnBadgeOnPdf(pdfBytes, type) : pdfBytes), {
         status: 200,
         headers: {
           "Content-Type": "application/pdf",
@@ -520,7 +550,7 @@ export async function POST(
       const pdfBytes = await generateBuildingCleanSkinBagsPdf(buildingBatches);
       const safeFilename = `${round.name.replace(/[^a-zA-Z0-9_-]/g, "_")}_Clean_Skin_Building_Bags.pdf`;
 
-      return new NextResponse(Buffer.from(isAssnRound ? await stampAssnBadgeOnPdf(pdfBytes) : pdfBytes), {
+      return new NextResponse(Buffer.from(isAssnRound ? await stampAssnBadgeOnPdf(pdfBytes, type) : pdfBytes), {
         status: 200,
         headers: {
           "Content-Type": "application/pdf",
@@ -619,7 +649,7 @@ export async function POST(
 
       const safeFilename = `${round.name.replace(/[^a-zA-Z0-9_-]/g, "_")}_Building_Placards.pdf`;
 
-      return new NextResponse(Buffer.from(isAssnRound ? await stampAssnBadgeOnPdf(pdfBytes) : pdfBytes), {
+      return new NextResponse(Buffer.from(isAssnRound ? await stampAssnBadgeOnPdf(pdfBytes, type) : pdfBytes), {
         status: 200,
         headers: {
           "Content-Type": "application/pdf",
@@ -691,7 +721,7 @@ export async function POST(
 
       const safeFilename = `${round.name.replace(/[^a-zA-Z0-9_-]/g, "_")}_Building_Head_Dossiers.pdf`;
 
-      return new NextResponse(Buffer.from(isAssnRound ? await stampAssnBadgeOnPdf(pdfBytes) : pdfBytes), {
+      return new NextResponse(Buffer.from(isAssnRound ? await stampAssnBadgeOnPdf(pdfBytes, type) : pdfBytes), {
         status: 200,
         headers: {
           "Content-Type": "application/pdf",
@@ -740,7 +770,7 @@ export async function POST(
       const pdfBytes = await generateBuildingHeadBagPlacardsPdf(buildingBatches);
       const safeFilename = `${round.name.replace(/[^a-zA-Z0-9_-]/g, "_")}_Building_Head_Bag_Placards.pdf`;
 
-      return new NextResponse(Buffer.from(isAssnRound ? await stampAssnBadgeOnPdf(pdfBytes) : pdfBytes), {
+      return new NextResponse(Buffer.from(isAssnRound ? await stampAssnBadgeOnPdf(pdfBytes, type) : pdfBytes), {
         status: 200,
         headers: {
           "Content-Type": "application/pdf",
@@ -1007,7 +1037,7 @@ export async function POST(
 
       const safeFilename = `${round.name.replace(/[^a-zA-Z0-9_-]/g, "_")}_Building_Cartons_${cartons.length}_Centers.pdf`;
 
-      return new NextResponse(Buffer.from(isAssnRound ? await stampAssnBadgeOnPdf(pdfBytes) : pdfBytes), {
+      return new NextResponse(Buffer.from(isAssnRound ? await stampAssnBadgeOnPdf(pdfBytes, type) : pdfBytes), {
         status: 200,
         headers: {
           "Content-Type": "application/pdf",
@@ -1029,7 +1059,7 @@ export async function POST(
 
       const safeFilename = `${round.name.replace(/[^a-zA-Z0-9_-]/g, "_")}_Driver_Delivery_Manifest_${cartons.length}_Cartons.pdf`;
 
-      return new NextResponse(Buffer.from(isAssnRound ? await stampAssnBadgeOnPdf(pdfBytes) : pdfBytes), {
+      return new NextResponse(Buffer.from(isAssnRound ? await stampAssnBadgeOnPdf(pdfBytes, type) : pdfBytes), {
         status: 200,
         headers: {
           "Content-Type": "application/pdf",
@@ -1050,7 +1080,7 @@ export async function POST(
 
       const safeFilename = `EST_Combined_Cartons_${round.cycleName?.replace(/[^a-zA-Z0-9_-]/g, "_") || "Dec_2026"}_${combinedCartons.length}_Centers.pdf`;
 
-      return new NextResponse(Buffer.from(isAssnRound ? await stampAssnBadgeOnPdf(pdfBytes) : pdfBytes), {
+      return new NextResponse(Buffer.from(isAssnRound ? await stampAssnBadgeOnPdf(pdfBytes, type) : pdfBytes), {
         status: 200,
         headers: {
           "Content-Type": "application/pdf",
@@ -1072,7 +1102,7 @@ export async function POST(
 
       const safeFilename = `EST_Combined_Driver_Delivery_Manifest_${round.cycleName?.replace(/[^a-zA-Z0-9_-]/g, "_") || "Dec_2026"}_${combinedCartons.length}_Cartons.pdf`;
 
-      return new NextResponse(Buffer.from(isAssnRound ? await stampAssnBadgeOnPdf(pdfBytes) : pdfBytes), {
+      return new NextResponse(Buffer.from(isAssnRound ? await stampAssnBadgeOnPdf(pdfBytes, type) : pdfBytes), {
         status: 200,
         headers: {
           "Content-Type": "application/pdf",
@@ -1312,7 +1342,7 @@ export async function POST(
 
       const safeFilename = `EST_Center_Dossier_${examTag}_${round.cycleName?.replace(/[^a-zA-Z0-9_-]/g, "_") || "Dec_2026"}_${dossiers.length}_Centers.pdf`;
 
-      return new NextResponse(Buffer.from(isAssnRound ? await stampAssnBadgeOnPdf(pdfBytes) : pdfBytes), {
+      return new NextResponse(Buffer.from(isAssnRound ? await stampAssnBadgeOnPdf(pdfBytes, type) : pdfBytes), {
         status: 200,
         headers: {
           "Content-Type": "application/pdf",
@@ -1338,7 +1368,7 @@ export async function POST(
       const pdfBytes = await mergedDoc.save();
       const safeFilename = `${round.name.replace(/[^a-zA-Z0-9_-]/g, "_")}_Transit_Bag_Checklists_${centers.length}_Centers.pdf`;
 
-      return new NextResponse(Buffer.from(isAssnRound ? await stampAssnBadgeOnPdf(pdfBytes) : pdfBytes), {
+      return new NextResponse(Buffer.from(isAssnRound ? await stampAssnBadgeOnPdf(pdfBytes, type) : pdfBytes), {
         status: 200,
         headers: {
           "Content-Type": "application/pdf",
@@ -1364,7 +1394,7 @@ export async function POST(
       const pdfBytes = await mergedDoc.save();
       const safeFilename = `${round.name.replace(/[^a-zA-Z0-9_-]/g, "_")}_Master_Manifest_${centers.length}_Centers.pdf`;
 
-      return new NextResponse(Buffer.from(isAssnRound ? await stampAssnBadgeOnPdf(pdfBytes) : pdfBytes), {
+      return new NextResponse(Buffer.from(isAssnRound ? await stampAssnBadgeOnPdf(pdfBytes, type) : pdfBytes), {
         status: 200,
         headers: {
           "Content-Type": "application/pdf",
@@ -1390,7 +1420,7 @@ export async function POST(
       const pdfBytes = await mergedDoc.save();
       const safeFilename = `${round.name.replace(/[^a-zA-Z0-9_-]/g, "_")}_Clean_Skin_Emergency_Packet_${centers.length}_Centers.pdf`;
 
-      return new NextResponse(Buffer.from(isAssnRound ? await stampAssnBadgeOnPdf(pdfBytes) : pdfBytes), {
+      return new NextResponse(Buffer.from(isAssnRound ? await stampAssnBadgeOnPdf(pdfBytes, type) : pdfBytes), {
         status: 200,
         headers: {
           "Content-Type": "application/pdf",
@@ -1416,7 +1446,7 @@ export async function POST(
       const pdfBytes = await mergedDoc.save();
       const safeFilename = `${round.name.replace(/[^a-zA-Z0-9_-]/g, "_")}_Clean_Skin_Incident_Log_${centers.length}_Centers.pdf`;
 
-      return new NextResponse(Buffer.from(isAssnRound ? await stampAssnBadgeOnPdf(pdfBytes) : pdfBytes), {
+      return new NextResponse(Buffer.from(isAssnRound ? await stampAssnBadgeOnPdf(pdfBytes, type) : pdfBytes), {
         status: 200,
         headers: {
           "Content-Type": "application/pdf",
@@ -1442,7 +1472,7 @@ export async function POST(
       const pdfBytes = await mergedDoc.save();
       const safeFilename = `${round.name.replace(/[^a-zA-Z0-9_-]/g, "_")}_Clean_Skin_Subject_Stickers_${centers.length}_Centers.pdf`;
 
-      return new NextResponse(Buffer.from(isAssnRound ? await stampAssnBadgeOnPdf(pdfBytes) : pdfBytes), {
+      return new NextResponse(Buffer.from(isAssnRound ? await stampAssnBadgeOnPdf(pdfBytes, type) : pdfBytes), {
         status: 200,
         headers: {
           "Content-Type": "application/pdf",
@@ -1465,7 +1495,7 @@ export async function POST(
 
     const safeFilename = `${round.name.replace(/[^a-zA-Z0-9_-]/g, "_")}_Room_Placards_${targetRows.length}_Rooms.pdf`;
 
-    return new NextResponse(Buffer.from(isAssnRound ? await stampAssnBadgeOnPdf(pdfBytes) : pdfBytes), {
+    return new NextResponse(Buffer.from(isAssnRound ? await stampAssnBadgeOnPdf(pdfBytes, type) : pdfBytes), {
       status: 200,
       headers: {
         "Content-Type": "application/pdf",
