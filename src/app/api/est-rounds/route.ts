@@ -77,10 +77,12 @@ export async function POST(request: Request) {
       const formDate = (formData.get("roundDate") as string)?.trim();
 
       cycleName = formCycle || "December 2026";
+      const isAssnFile = /\bASSN\b/i.test(fileName || "") || /\bASSN\b/i.test(formName || "");
+      const assnSuffix = isAssnFile ? " (ASSN)" : "";
 
       // If sheet contains BOTH EST 1 and EST 2 columns, auto-split and upsert both rounds!
       if (combined.isCombined && combined.est1 && combined.est2) {
-        const est1Name = formName && formName.includes("EST 1") ? formName : `EST 1 - ${cycleName}`;
+        const est1Name = formName && formName.includes("EST 1") ? formName : `EST 1${assnSuffix} - ${cycleName}`;
         const existingEst1 = await prisma.estExamRound.findFirst({ where: { name: est1Name } });
         const est1Payload = {
           userId: OWNER_ID,
@@ -98,7 +100,7 @@ export async function POST(request: Request) {
           ? await prisma.estExamRound.update({ where: { id: existingEst1.id }, data: est1Payload })
           : await prisma.estExamRound.create({ data: est1Payload });
 
-        const est2Name = formName && formName.includes("EST 2") ? formName : `EST 2 - ${cycleName}`;
+        const est2Name = formName && formName.includes("EST 2") ? formName : `EST 2${assnSuffix} - ${cycleName}`;
         const existingEst2 = await prisma.estExamRound.findFirst({ where: { name: est2Name } });
         const est2Payload = {
           userId: OWNER_ID,
