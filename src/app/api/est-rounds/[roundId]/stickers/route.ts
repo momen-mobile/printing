@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { PDFDocument } from "pdf-lib";
+import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 import { requireSession, enforceRateLimit, jsonError } from "@/lib/api-utils";
 import { prisma } from "@/lib/prisma";
 import { ensureEstExamRoundTable, type EstRoundRow } from "@/lib/est-rounds";
@@ -73,7 +73,6 @@ const QUARTER_A4_TYPES = new Set([
 ]);
 
 async function stampAssnBadgeOnPdf(pdfBytes: Uint8Array, stickerType?: string): Promise<Uint8Array> {
-  const { StandardFonts, rgb } = await import("pdf-lib");
   const doc = await PDFDocument.load(pdfBytes);
   const font = await doc.embedFont(StandardFonts.HelveticaBold);
   const isQuarter = Boolean(stickerType && QUARTER_A4_TYPES.has(stickerType));
